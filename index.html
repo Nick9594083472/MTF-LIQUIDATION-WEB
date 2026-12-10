@@ -2,266 +2,630 @@
 <html lang="en">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>MTF Liquidation Calculator</title>
+    <title>MTF Liquidation Calculator</title>
 
-<style>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f9;
-    margin: 0;
-    padding: 20px;
-    color: #263445;
-}
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            margin: 0;
+            padding: 20px;
+            color: #243247;
+        }
 
-.container {
-    max-width: 1250px;
-    margin: auto;
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
-}
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
 
-h2 {
-    color: #17365d;
-    margin-top: 0;
-}
+        h2 {
+            color: #17365d;
+            margin-top: 0;
+        }
 
-.subtitle {
-    color: #666;
-    font-size: 14px;
-}
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
 
-.form-group {
-    margin-top: 15px;
-}
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: end;
+        }
 
-label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 6px;
-}
+        .form-group {
+            flex: 1;
+            min-width: 220px;
+        }
 
-input {
-    padding: 12px;
-    width: 100%;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    font-size: 15px;
-}
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
 
-button {
-    margin-top: 20px;
-    padding: 12px 25px;
-    background: #17365d;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 15px;
-}
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 15px;
+        }
 
-button:hover {
-    background: #28558a;
-}
+        input:focus {
+            border-color: #17365d;
+            outline: 2px solid #b7cce5;
+        }
 
-button:focus-visible,
-input:focus-visible {
-    outline: 3px solid #4b91df;
-    outline-offset: 2px;
-}
+        button {
+            padding: 13px 25px;
+            background: #17365d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+        }
 
-.summary {
-    margin-top: 25px;
-    padding: 20px;
-    background: #eef3f9;
-    border-radius: 8px;
-    line-height: 2;
-}
+        button:hover {
+            background: #28558a;
+        }
 
-.table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 20px;
-}
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    white-space: nowrap;
-}
+        .message {
+            margin-top: 18px;
+            font-weight: bold;
+        }
 
-th, td {
-    border: 1px solid #ddd;
-    padding: 10px;
-    text-align: right;
-}
+        .error {
+            color: #b00020;
+        }
 
-th {
-    background: #17365d;
-    color: white;
-}
+        .success {
+            color: #147d3f;
+        }
 
-td:first-child,
-td:nth-child(2),
-td:nth-child(3) {
-    text-align: left;
-}
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(200px, 1fr)
+            );
+            gap: 15px;
+            margin-top: 25px;
+        }
 
-tr:nth-child(even) {
-    background: #f8fafc;
-}
+        .summary-card {
+            background: #eef3f9;
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 4px solid #17365d;
+        }
 
-.error {
-    color: #b00020;
-    margin-top: 15px;
-    font-weight: bold;
-}
+        .summary-label {
+            font-size: 13px;
+            color: #526174;
+            margin-bottom: 8px;
+        }
 
-.success {
-    color: #146c2e;
-    margin-top: 15px;
-}
+        .summary-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #17365d;
+            overflow-wrap: anywhere;
+        }
 
-.note {
-    font-size: 12px;
-    color: #666;
-    margin-top: 20px;
-}
+        .section-title {
+            margin-top: 30px;
+            color: #17365d;
+        }
 
-</style>
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+        }
 
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #17365d;
+            color: white;
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: right;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tr:hover {
+            background: #eef3f9;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #b00020;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            .form-row {
+                display: block;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="container">
 
-<h2>MTF Liquidation Calculator</h2>
+    <h2>MTF Liquidation Calculator</h2>
 
-<p class="subtitle">
-Search client positions and calculate liquidation
-using existing or Live Net Margin.
-</p>
+    <p class="subtitle">
+        Client-wise MTF Position and Liquidation Calculation
+    </p>
 
-<div class="form-group">
+    <!-- SEARCH SECTION -->
 
-<label for="clientCode">Client Code</label>
+    <div class="form-row">
 
-<input
-    id="clientCode"
-    type="text"
-    placeholder="Enter Client Code"
-    autocomplete="off"
->
+        <div class="form-group">
+            <label for="clientCode">Client Code</label>
+
+            <input
+                type="text"
+                id="clientCode"
+                placeholder="Enter Client Code"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="liveMargin">
+                Live Net Margin (Optional)
+            </label>
+
+            <input
+                type="number"
+                id="liveMargin"
+                step="any"
+                placeholder="Blank = Existing Net Margin"
+            >
+        </div>
+
+        <div class="form-group">
+            <button type="button" id="calculateBtn">
+                Calculate Liquidation
+            </button>
+        </div>
+
+    </div>
+
+    <!-- STATUS MESSAGE -->
+
+    <div
+        id="message"
+        class="message"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+    <!-- CLIENT SUMMARY -->
+
+    <div id="summary"></div>
+
+    <!-- POSITION TABLE -->
+
+    <div id="result"></div>
+
+    <div class="footer">
+        Live Net Margin calculations are temporary.
+        Original CSV data remains unchanged.
+    </div>
 
 </div>
 
-<div class="form-group">
-
-<label for="liveMargin">
-Live Net Margin (Optional)
-</label>
-
-<input
-    id="liveMargin"
-    type="number"
-    step="any"
-    placeholder="Leave blank to use existing Net Margin"
->
-
-</div>
-
-<button type="button" id="calculateBtn">
-Calculate Liquidation
-</button>
-
-<div id="message" role="status" aria-live="polite"></div>
-
-<div id="summary"></div>
-
-<div id="result" class="table-wrap"></div>
-
-<p class="note">
-Demo version using synthetic client data.
-Manual calculations are temporary and do not modify any file.
-</p>
-
-</div>
 
 <script>
 
 // ==========================================
-// 1. SAMPLE DATA
+// 1. FORMAT VALUES
 // ==========================================
 
-// TEST DATA ONLY.
-// DO NOT PUT REAL CLIENT DATA HERE.
+function formatValue(value) {
 
-const baseData = [
+    if (value === null || value === undefined) {
+        return "-";
+    }
 
-    {
-        client: "TEST001",
-        exchange: "NSE",
-        symbol: "RELIANCE",
-        series: "EQ",
-        quantity: 200,
-        value: 200000,
-        bep: 1000,
-        ltp: 1000,
-        marginPercent: 0.25,
-        marginRequirement: 50000,
-        mtm: 0,
-        netMargin: -50000
-    },
+    if (typeof value === "number") {
 
-    {
-        client: "TEST001",
-        exchange: "NSE",
-        symbol: "TCS",
-        series: "EQ",
-        quantity: 100,
-        value: 200000,
-        bep: 2000,
-        ltp: 2000,
-        marginPercent: 0.25,
-        marginRequirement: 50000,
-        mtm: 0,
-        netMargin: -50000
-    },
+        return value.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
 
-    {
-        client: "TEST001",
-        exchange: "NSE",
-        symbol: "INFY",
-        series: "EQ",
-        quantity: 150,
-        value: 75000,
-        bep: 500,
-        ltp: 500,
-        marginPercent: 0.25,
-        marginRequirement: 18750,
-        mtm: 0,
-        netMargin: -50000
-    },
+    }
 
-    {
-        client: "TEST002",
-        exchange: "NSE",
-        symbol: "HDFCBANK",
-        series: "EQ",
-        quantity: 100,
-        value: 150000,
-        bep: 1500,
-        ltp: 1500,
-        marginPercent: 0.25,
-        marginRequirement: 37500,
-        mtm: 0,
-        netMargin: -10000
- 
+    return String(value);
+}
+
+
+// ==========================================
+// 2. CREATE SUMMARY CARD
+// ==========================================
+
+function createCard(label, value) {
+
+    const card = document.createElement("div");
+    card.className = "summary-card";
+
+    const title = document.createElement("div");
+    title.className = "summary-label";
+    title.textContent = label;
+
+    const amount = document.createElement("div");
+    amount.className = "summary-value";
+    amount.textContent = formatValue(value);
+
+    card.appendChild(title);
+    card.appendChild(amount);
+
+    return card;
+}
+
+
+// ==========================================
+// 3. CREATE TABLE CELL
+// ==========================================
+
+function createCell(row, value, isHeader = false) {
+
+    const cell = document.createElement(
+        isHeader ? "th" : "td"
+    );
+
+    cell.textContent = formatValue(value);
+
+    row.appendChild(cell);
+
+    return cell;
+}
+
+
+// ==========================================
+// 4. SEARCH AND CALCULATE
+// ==========================================
+
+async function calculateLiquidation() {
+
+    const client = document.getElementById(
+        "clientCode"
+    ).value.trim();
+
+    const margin = document.getElementById(
+        "liveMargin"
+    ).value.trim();
+
+    const message = document.getElementById(
+        "message"
+    );
+
+    const summaryDiv = document.getElementById(
+        "summary"
+    );
+
+    const resultDiv = document.getElementById(
+        "result"
+    );
+
+    const button = document.getElementById(
+        "calculateBtn"
+    );
+
+    // Clear previous results
+
+    message.textContent = "";
+    message.className = "message";
+
+    summaryDiv.replaceChildren();
+    resultDiv.replaceChildren();
+
+
+    // ======================================
+    // VALIDATE CLIENT CODE
+    // ======================================
+
+    if (!client) {
+
+        message.textContent = "Please enter Client Code.";
+        message.classList.add("error");
+
+        return;
+    }
+
+
+    // ======================================
+    // VALIDATE LIVE NET MARGIN
+    // ======================================
+
+    if (margin !== "") {
+
+        const number = Number(margin);
+
+        if (!Number.isFinite(number)) {
+
+            message.textContent =
+                "Please enter a valid Live Net Margin.";
+
+            message.classList.add("error");
+
+            return;
+        }
+
+    }
+
+
+    // ======================================
+    // SEND REQUEST TO PYTHON
+    // ======================================
+
+    button.disabled = true;
+    button.textContent = "Calculating...";
+
+    try {
+
+        const response = await fetch("/search", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                client: client,
+                live_margin: margin
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            message.textContent =
+                data.error || "Calculation failed.";
+
+            message.classList.add("error");
+
+            return;
+        }
+
+
+        // ==================================
+        // DISPLAY CLIENT SUMMARY
+        // ==================================
+
+        const s = data.summary;
+
+        const summaryTitle = document.createElement("h3");
+        summaryTitle.className = "section-title";
+        summaryTitle.textContent = "Client Summary";
+
+        summaryDiv.appendChild(summaryTitle);
+
+        const summaryGrid = document.createElement("div");
+        summaryGrid.className = "summary";
+
+        const summaryItems = [
+
+            ["Client Code", s.client],
+
+            ["Original Net Margin", s.original_margin],
+
+            [
+                "Live Net Margin",
+                s.live_margin === null
+                    ? "Not Entered"
+                    : s.live_margin
+            ],
+
+            ["Final Net Margin", s.final_margin],
+
+            ["Shortfall", s.shortfall],
+
+            ["Total Allocation", s.allocation],
+
+            ["Remaining Balance", s.balance],
+
+            ["Total Liquidation Quantity", s.liq_qty]
+
+        ];
+
+        summaryItems.forEach(item => {
+
+            summaryGrid.appendChild(
+                createCard(item[0], item[1])
+            );
+
+        });
+
+        summaryDiv.appendChild(summaryGrid);
+
+
+        // ==================================
+        // DISPLAY POSITION TABLE
+        // ==================================
+
+        const tableTitle = document.createElement("h3");
+        tableTitle.className = "section-title";
+        tableTitle.textContent = "MTF Position Details";
+
+        resultDiv.appendChild(tableTitle);
+
+        const tableWrap = document.createElement("div");
+        tableWrap.className = "table-wrap";
+
+        const table = document.createElement("table");
+
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        data.columns.forEach(column => {
+
+            createCell(headerRow, column, true);
+
+        });
+
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+
+        data.records.forEach(record => {
+
+            const row = document.createElement("tr");
+
+            data.columns.forEach(column => {
+
+                const cell = createCell(
+                    row,
+                    record[column]
+                );
+
+                if (
+                    column === "LIQ QTY" &&
+                    Number(record[column]) > 0
+                ) {
+                    cell.className = "highlight";
+                }
+
+            });
+
+            tbody.appendChild(row);
+
+        });
+
+        table.appendChild(tbody);
+        tableWrap.appendChild(table);
+
+        resultDiv.appendChild(tableWrap);
+
+
+        message.textContent =
+            "Liquidation calculated successfully.";
+
+        message.classList.add("success");
+
+    }
+
+    catch (error) {
+
+        message.textContent =
+            "Unable to connect to Python server.";
+
+        message.classList.add("error");
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent = "Calculate Liquidation";
+
+    }
+
+}
+
+
+// ==========================================
+// 5. BUTTON CLICK
+// ==========================================
+
+document.getElementById(
+    "calculateBtn"
+).addEventListener(
+    "click",
+    calculateLiquidation
+);
+
+
+// ==========================================
+// 6. ENTER KEY SUPPORT
+// ==========================================
+
+document.getElementById(
+    "clientCode"
+).addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        calculateLiquidation();
+    }
+
+});
+
+document.getElementById(
+    "liveMargin"
+).addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        calculateLiquidation();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
