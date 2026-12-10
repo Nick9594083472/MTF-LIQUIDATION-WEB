@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>MTF Liquidation Calculator</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 20px;
+    color: #263445;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+h2 {
+    color: #17365d;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-top: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input {
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #17365d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #28558a;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #4b91df;
+    outline-offset: 2px;
+}
+
+.summary {
+    margin-top: 25px;
+    padding: 20px;
+    background: #eef3f9;
+    border-radius: 8px;
+    line-height: 2;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: right;
+}
+
+th {
+    background: #17365d;
+    color: white;
+}
+
+td:first-child,
+td:nth-child(2),
+td:nth-child(3) {
+    text-align: left;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.error {
+    color: #b00020;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.success {
+    color: #146c2e;
+    margin-top: 15px;
+}
+
+.note {
+    font-size: 12px;
+    color: #666;
+    margin-top: 20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>MTF Liquidation Calculator</h2>
+
+<p class="subtitle">
+Search client positions and calculate liquidation
+using existing or Live Net Margin.
+</p>
+
+<div class="form-group">
+
+<label for="clientCode">Client Code</label>
+
+<input
+    id="clientCode"
+    type="text"
+    placeholder="Enter Client Code"
+    autocomplete="off"
+>
+
+</div>
+
+<div class="form-group">
+
+<label for="liveMargin">
+Live Net Margin (Optional)
+</label>
+
+<input
+    id="liveMargin"
+    type="number"
+    step="any"
+    placeholder="Leave blank to use existing Net Margin"
+>
+
+</div>
+
+<button type="button" id="calculateBtn">
+Calculate Liquidation
+</button>
+
+<div id="message" role="status" aria-live="polite"></div>
+
+<div id="summary"></div>
+
+<div id="result" class="table-wrap"></div>
+
+<p class="note">
+Demo version using synthetic client data.
+Manual calculations are temporary and do not modify any file.
+</p>
+
+</div>
+
+<script>
+
+// ==========================================
+// 1. SAMPLE DATA
+// ==========================================
+
+// TEST DATA ONLY.
+// DO NOT PUT REAL CLIENT DATA HERE.
+
+const baseData = [
+
+    {
+        client: "TEST001",
+        exchange: "NSE",
+        symbol: "RELIANCE",
+        series: "EQ",
+        quantity: 200,
+        value: 200000,
+        bep: 1000,
+        ltp: 1000,
+        marginPercent: 0.25,
+        marginRequirement: 50000,
+        mtm: 0,
+        netMargin: -50000
+    },
+
+    {
+        client: "TEST001",
+        exchange: "NSE",
+        symbol: "TCS",
+        series: "EQ",
+        quantity: 100,
+        value: 200000,
+        bep: 2000,
+        ltp: 2000,
+        marginPercent: 0.25,
+        marginRequirement: 50000,
+        mtm: 0,
+        netMargin: -50000
+    },
+
+    {
+        client: "TEST001",
+        exchange: "NSE",
+        symbol: "INFY",
+        series: "EQ",
+        quantity: 150,
+        value: 75000,
+        bep: 500,
+        ltp: 500,
+        marginPercent: 0.25,
+        marginRequirement: 18750,
+        mtm: 0,
+        netMargin: -50000
+    },
+
+    {
+        client: "TEST002",
+        exchange: "NSE",
+        symbol: "HDFCBANK",
+        series: "EQ",
+        quantity: 100,
+        value: 150000,
+        bep: 1500,
+        ltp: 1500,
+        marginPercent: 0.25,
+        marginRequirement: 37500,
+        mtm: 0,
+        netMargin: -10000
+ 
